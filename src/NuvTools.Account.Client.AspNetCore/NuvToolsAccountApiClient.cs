@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using NuvTools.Common.ResultWrapper;
-using System.Net.Http.Json;
 
 namespace NuvTools.Account.Client.AspNetCore;
 
@@ -12,7 +11,7 @@ public class NuvToolsAccountApiClient(
     ILogger<NuvToolsAccountApiClient> logger) : INuvToolsAccountApi
 {
     /// <summary>The header naming the person a product acts for.</summary>
-    public const string ActingPersonHeader = "X-NuvTools-Acting-Person";
+    public const string ActingPersonHeader = NuvToolsAccountRequests.ActingPersonHeader;
 
     private const string Base = "api/v1/products/me";
 
@@ -48,42 +47,9 @@ public class NuvToolsAccountApiClient(
             ? SendAsync<NuvToolsAccountEnrollmentPerson>(HttpMethod.Delete, $"{Base}/enrollments/{enrollmentId}/people/{personId}/license", null, actingPersonId, cancellationToken)
             : SendAsync<NuvToolsAccountEnrollmentPerson>(HttpMethod.Put, $"{Base}/enrollments/{enrollmentId}/people/{personId}/license", new { licenseType }, actingPersonId, cancellationToken);
 
-    private async Task<IResult<T>> SendAsync<T>(
+    private readonly NuvToolsAccountRequests _requests = new(httpClient, options, logger);
+
+    private Task<IResult<T>> SendAsync<T>(
         HttpMethod method, string path, object? body, Guid? actingPersonId, CancellationToken cancellationToken, bool allowEmptyData = false)
-    {
-        if (!options.IsConfigured) return NotAvailable<T>(path, "not configured");
-
-        try
-        {
-            using var request = new HttpRequestMessage(method, path);
-
-            if (body is not null) request.Content = JsonContent.Create(body);
-
-            if (actingPersonId is { } acting) request.Headers.Add(ActingPersonHeader, acting.ToString());
-
-            using var response = await httpClient.SendAsync(request, cancellationToken);
-
-            // Every refusal of the Account comes in its own result wrapper, a "not found" included.
-            var result = await response.ToResultAsync<T>(cancellationToken);
-
-            if (result.Succeeded || result.ContainsNotFound || (int)response.StatusCode is >= 400 and < 500)
-                return result.Succeeded && result.Data is null && !allowEmptyData
-                    ? NotAvailable<T>(path, "an answer without data")
-                    : result;
-
-            return NotAvailable<T>(path, $"{(int)response.StatusCode} {response.ReasonPhrase}");
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException
-                                                     or System.Text.Json.JsonException)
-        {
-            return NotAvailable<T>(path, exception.Message);
-        }
-    }
-
-    private IResult<T> NotAvailable<T>(string path, string reason)
-    {
-        logger.LogWarning("Nuv Tools Account could not be asked {Path}: {Reason}.", path, reason);
-
-        return Result<T>.Fail(NuvToolsAccountApiMessages.NotAvailable);
-    }
+        => _requests.SendAsync<T>(method, path, body, actingPersonId, cancellationToken, allowEmptyData);
 }

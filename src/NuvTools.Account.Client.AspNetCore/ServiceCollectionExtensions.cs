@@ -45,6 +45,15 @@ public static class ServiceCollectionExtensions
             })
             .AddHttpMessageHandler<NuvToolsAccountApiTokenHandler>();
 
+        services.AddHttpClient<INuvToolsAccountPayments, NuvToolsAccountPaymentsClient>(client =>
+            {
+                if (options.IsConfigured) client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+
+                // An invoice is issued in several calls to Stripe behind this one.
+                client.Timeout = TimeSpan.FromSeconds(60);
+            })
+            .AddHttpMessageHandler<NuvToolsAccountApiTokenHandler>();
+
         // Scoped, with the client it asks through; the answers live in the shared memory cache.
         services.AddScoped<NuvToolsAccountGate>();
 
