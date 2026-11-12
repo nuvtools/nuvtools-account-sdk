@@ -1,6 +1,6 @@
 namespace NuvTools.Account.Client.AspNetCore;
 
-/// <summary>The card a billing account's invoices are charged to — never its number.</summary>
+/// <summary>A card saved on a billing account — never its number. <see cref="IsDefault"/> marks the account's default card.</summary>
 public record NuvToolsAccountPaymentMethod(
     string PaymentMethodId,
     string? Brand,

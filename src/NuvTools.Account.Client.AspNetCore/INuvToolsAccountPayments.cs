@@ -22,7 +22,16 @@ public interface INuvToolsAccountPayments
     /// <summary>The card the billing account's invoices are charged to; not found when it has none.</summary>
     Task<IResult<NuvToolsAccountPaymentMethod>> GetPaymentMethodAsync(Guid billingAccountId, CancellationToken cancellationToken = default);
 
-    /// <summary>Invoices the billing account, and has Stripe charge its card.</summary>
+    /// <summary>
+    /// Every card saved on the billing account, the default one marked, so a person can choose which one pays
+    /// for the product. Cards are added and removed only in the Account's portal.
+    /// </summary>
+    Task<IResult<IReadOnlyList<NuvToolsAccountPaymentMethod>>> ListPaymentMethodsAsync(Guid billingAccountId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Invoices the billing account, and has Stripe charge the card the request names — the account's default
+    /// card when it names none, or one no longer saved.
+    /// </summary>
     Task<IResult<NuvToolsAccountInvoice>> IssueInvoiceAsync(Guid billingAccountId, NuvToolsAccountInvoiceRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>One of the product's invoices, as it stands.</summary>

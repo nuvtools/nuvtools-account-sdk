@@ -17,6 +17,9 @@ public class NuvToolsAccountPaymentsClient(
     public Task<IResult<NuvToolsAccountPaymentMethod>> GetPaymentMethodAsync(Guid billingAccountId, CancellationToken cancellationToken = default)
         => _requests.SendAsync<NuvToolsAccountPaymentMethod>(HttpMethod.Get, $"{Base}/billing-accounts/{billingAccountId}/payment-method", null, null, cancellationToken);
 
+    public Task<IResult<IReadOnlyList<NuvToolsAccountPaymentMethod>>> ListPaymentMethodsAsync(Guid billingAccountId, CancellationToken cancellationToken = default)
+        => _requests.SendAsync<IReadOnlyList<NuvToolsAccountPaymentMethod>>(HttpMethod.Get, $"{Base}/billing-accounts/{billingAccountId}/payment-methods", null, null, cancellationToken);
+
     public Task<IResult<NuvToolsAccountInvoice>> IssueInvoiceAsync(Guid billingAccountId, NuvToolsAccountInvoiceRequest request, CancellationToken cancellationToken = default)
         => _requests.SendAsync<NuvToolsAccountInvoice>(HttpMethod.Post, $"{Base}/billing-accounts/{billingAccountId}/invoices", request, null, cancellationToken);
 
