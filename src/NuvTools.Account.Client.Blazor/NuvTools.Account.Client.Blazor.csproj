@@ -2,14 +2,14 @@
 
 	<PropertyGroup>
 		<!-- The frameworks NuvTools.AspNetCore.Blazor targets. -->
-		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AnalysisLevel>latest</AnalysisLevel>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
 		<NeutralLanguage>en</NeutralLanguage>
 
-		<Version>10.0.3</Version>
+		<Version>11.0.0</Version>
 		<Authors>Nuv Tools</Authors>
 		<Copyright>Copyright © 2026 Nuv Tools</Copyright>
 		<Description>Browser side of signing in through Nuv Tools Account, for a product's Blazor WebAssembly app: the authorization code flow with PKCE as a public client, the callback that redeems the code and hands the Account's access token to the product, and signing out through the Account's end-session page.</Description>
@@ -51,11 +51,18 @@
 		<!-- Session storage (ISessionStorageService) for the state and the PKCE verifier between
 		     leaving for the Account and coming back, and the result wrapper every NuvTools client
 		     answers with. -->
-		<PackageReference Include="NuvTools.AspNetCore.Blazor" Version="10.1.12" />
-		<PackageReference Include="NuvTools.Common" Version="10.0.12" />
+		<PackageReference Include="NuvTools.AspNetCore.Blazor" Version="11.0.0" />
+		<PackageReference Include="NuvTools.Common" Version="11.0.0" />
 		<!-- The failures it answers with, in English and Portuguese like every NuvTools message. -->
-		<PackageReference Include="NuvTools.Resources" Version="10.1.4" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.13" />
+		<PackageReference Include="NuvTools.Resources" Version="11.0.0" />
+	</ItemGroup>
+
+	<!-- One major per runtime, like the frameworks it builds for. -->
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" Condition="'$(TargetFramework)' == 'net8.0'" />
 	</ItemGroup>
 
 </Project>

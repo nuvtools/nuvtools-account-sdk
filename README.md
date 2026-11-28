@@ -7,7 +7,7 @@ The .NET packages a NuvTools product installs to sign people in through **Nuv To
 | [`NuvTools.Account.Client.AspNetCore`](src/NuvTools.Account.Client.AspNetCore/README.md) | the product's API and web host | Accepts the Account's access tokens issued for the product, names their claims, serves the Account's address to the browser, and calls the Account's API for products — enrolments, licences and the gate |
 | [`NuvTools.Account.Client.Blazor`](src/NuvTools.Account.Client.Blazor/README.md) | the product's Blazor WebAssembly app | Authorization code flow with PKCE, the callback, keeping and renewing the Account's token for the product's API, and signing out through the Account |
 
-Both target .NET 8, 9 and 10. Only Nuv Tools products use them: the Account knows each product's client and backend identity. The Data Provider is the first product to use them.
+Both target .NET 8, 9, 10 and 11. Only Nuv Tools products use them: the Account knows each product's client and backend identity. The Data Provider is the first product to use them.
 
 ## How a product signs people in
 
