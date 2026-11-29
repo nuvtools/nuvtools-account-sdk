@@ -40,4 +40,11 @@ public static class NuvToolsAccountClaims
 
     /// <summary>What those plans grant: a JSON object keyed by product code.</summary>
     public const string Entitlements = "entitlements";
+
+    /// <summary>
+    /// <c>true</c> for a company user: a member of an organization, or an address in a domain an
+    /// organization verified. They act only for an organization, so a product opens nothing personal
+    /// to them. Absent for everybody else. Read it with <see cref="NuvToolsAccountPerson.IsCompanyUser"/>.
+    /// </summary>
+    public const string Company = "company";
 }

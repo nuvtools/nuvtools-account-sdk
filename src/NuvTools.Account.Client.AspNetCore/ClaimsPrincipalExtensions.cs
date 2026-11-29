@@ -21,7 +21,11 @@ public static class ClaimsPrincipalExtensions
 
         var name = principal.FindFirst(NuvToolsAccountClaims.Name)?.Value;
 
-        return new NuvToolsAccountPerson(subject, email, string.IsNullOrWhiteSpace(name) ? null : name);
+        return new NuvToolsAccountPerson(subject, email, string.IsNullOrWhiteSpace(name) ? null : name)
+        {
+            IsCompanyUser = string.Equals(
+                principal.FindFirst(NuvToolsAccountClaims.Company)?.Value, "true", StringComparison.OrdinalIgnoreCase)
+        };
     }
 
     /// <summary>

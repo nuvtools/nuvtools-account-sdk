@@ -38,6 +38,18 @@ public class AccountContextTests
         }
     }
 
+    [TestCase("true", true)]
+    [TestCase("True", true)]
+    [TestCase("false", false)]
+    [TestCase(null, false)]
+    public void TheCompanyClaim_MakesTheCompanyUser(string? company, bool expected)
+    {
+        var claims = new List<(string, string)> { ("sub", "person"), ("email", "person@nuvtools.test") };
+        if (company is not null) claims.Add(("company", company));
+
+        Assert.That(Principal([.. claims]).GetNuvToolsAccountPerson()!.IsCompanyUser, Is.EqualTo(expected));
+    }
+
     /// <summary>Anything short of a well-formed organization context is personal, never a guess.</summary>
     [TestCase(null, null)]
     [TestCase("organization", null)]
