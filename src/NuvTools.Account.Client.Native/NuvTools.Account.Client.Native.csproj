@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AnalysisLevel>latest</AnalysisLevel>
+		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+		<NeutralLanguage>en</NeutralLanguage>
+
+		<Version>11.0.0</Version>
+		<Authors>Nuv Tools</Authors>
+		<Copyright>Copyright © 2026 Nuv Tools</Copyright>
+		<Description>Signing in through Nuv Tools Account from an application installed on a device (desktop or mobile): the authorization code flow with PKCE as a native client, through the system browser, keeping one grant for each organization and renewing the access token. It depends on no UI framework: the application supplies how the browser is opened and where the grants are kept.</Description>
+		<PackageProjectUrl>https://nuvtools.com/products/account/</PackageProjectUrl>
+		<PackageTags>NuvTools Account OpenIdConnect OIDC PKCE Native Desktop MAUI Authentication SDK</PackageTags>
+		<PackageIcon>icon.png</PackageIcon>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+		<RepositoryUrl>https://github.com/nuvtools/nuvtools-account-sdk</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\icon.png" Pack="True" PackagePath="" />
+		<None Include="..\..\LICENSE" Pack="True" PackagePath="" />
+		<None Include="README.md" Pack="True" PackagePath="\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="NuvTools.Account.Client.Native.UnitTests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The result wrapper every NuvTools client answers with, and the failures it answers
+		     with, in English and Portuguese like every NuvTools message. -->
+		<PackageReference Include="NuvTools.Common" Version="11.0.0" />
+		<PackageReference Include="NuvTools.Resources" Version="11.0.0" />
+	</ItemGroup>
+
+</Project>
