@@ -28,6 +28,9 @@ public class NuvToolsAccountApiClient(
     public Task<IResult<NuvToolsAccountEnrollment>> EnrollAsync(Guid actingPersonId, Guid? organizationId, Guid? personId, CancellationToken cancellationToken = default)
         => SendAsync<NuvToolsAccountEnrollment>(HttpMethod.Post, $"{Base}/enrollments", new { organizationId, personId }, actingPersonId, cancellationToken);
 
+    public Task<IResult<NuvToolsAccountStanding>> GetStandingAsync(Guid enrollmentId, CancellationToken cancellationToken = default)
+        => SendAsync<NuvToolsAccountStanding>(HttpMethod.Get, $"{Base}/enrollments/{enrollmentId}/standing", null, null, cancellationToken);
+
     public Task<IResult<NuvToolsAccountEnrollment>> SetEnrollmentStatusAsync(
         Guid actingPersonId, Guid enrollmentId, NuvToolsAccountEnrollmentStatus status, CancellationToken cancellationToken = default)
         => SendAsync<NuvToolsAccountEnrollment>(HttpMethod.Patch, $"{Base}/enrollments/{enrollmentId}", new { status }, actingPersonId, cancellationToken);

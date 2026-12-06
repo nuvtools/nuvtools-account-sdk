@@ -71,7 +71,19 @@ public class NuvToolsAccountSignIn(
     /// Leaves for the Account's sign-in page, to come back to <paramref name="returnUrl"/> — a local
     /// path; anything else is replaced by <see cref="NuvToolsAccountSignInOptions.DefaultReturnPath"/>.
     /// </summary>
-    public Task<IResult> StartAsync(string? returnUrl) => LeaveAsync(returnUrl, context: null, silent: false);
+    public Task<IResult> StartAsync(string? returnUrl) => LeaveAsync(returnUrl, context: null, prompt: null);
+
+    /// <summary>
+    /// Leaves for the Account's sign-up page rather than its sign-in page, for somebody new to the
+    /// product: the same authorization with <c>prompt=create</c>, OpenID Connect's hint that the person
+    /// wants an account. It comes back through the same callback as <see cref="StartAsync"/>.
+    /// </summary>
+    /// <remarks>
+    /// A hint, not a demand: somebody already signed in at the Account is not asked to sign up again and
+    /// simply comes back signed in. What the sign-up asks for — an organization, for instance — is the
+    /// client's registration at the Account, not this call.
+    /// </remarks>
+    public Task<IResult> StartSignUpAsync(string? returnUrl) => LeaveAsync(returnUrl, context: null, prompt: "create");
 
     /// <summary>
     /// Moves the person into one of their Account organizations, or back to their personal context
@@ -85,7 +97,7 @@ public class NuvToolsAccountSignIn(
     /// callback fails; the sign-in screen then offers to sign in again.
     /// </remarks>
     public Task<IResult> SwitchAsync(Guid? organizationId, string? returnUrl) =>
-        LeaveAsync(returnUrl, organizationId?.ToString() ?? "personal", silent: true);
+        LeaveAsync(returnUrl, organizationId?.ToString() ?? "personal", prompt: "none");
 
     /// <summary>
     /// The person's Account organizations and their role in each, read from the Account's API with
@@ -226,7 +238,7 @@ public class NuvToolsAccountSignIn(
         await sessionStorage.SetItemAsync(AccessTokenKey, tokens.AccessToken);
     }
 
-    private async Task<IResult> LeaveAsync(string? returnUrl, string? context, bool silent)
+    private async Task<IResult> LeaveAsync(string? returnUrl, string? context, string? prompt)
     {
         var account = await GetSettingsAsync();
 
@@ -236,7 +248,7 @@ public class NuvToolsAccountSignIn(
 
         await sessionStorage.SetItemAsync(PendingKey, pending);
 
-        navigation.NavigateTo(AuthorizeAddress(account, pending, context, silent), forceLoad: true);
+        navigation.NavigateTo(AuthorizeAddress(account, pending, context, prompt), forceLoad: true);
 
         return Result.Success();
     }
@@ -356,7 +368,7 @@ public class NuvToolsAccountSignIn(
             new NuvToolsAccountSignInResult(pending.ReturnUrl ?? options.DefaultReturnPath));
     }
 
-    private string AuthorizeAddress(NuvToolsAccountSettings account, PendingSignIn pending, string? context, bool silent) =>
+    private string AuthorizeAddress(NuvToolsAccountSettings account, PendingSignIn pending, string? context, string? prompt) =>
         Address($"{account.Authority}connect/authorize",
             ("client_id", account.ClientId),
             ("response_type", "code"),
@@ -366,7 +378,7 @@ public class NuvToolsAccountSignIn(
             ("code_challenge", Pkce.Challenge(pending.Verifier)),
             ("code_challenge_method", "S256"),
             ("context", context),
-            ("prompt", silent ? "none" : null));
+            ("prompt", prompt));
 
     /// <summary>The Account's role numbers, as the names its tokens use.</summary>
     private static string RoleName(int? role) => role switch

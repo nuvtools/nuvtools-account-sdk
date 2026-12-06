@@ -60,6 +60,24 @@ public class SignInTests
     }
 
     [Test]
+    public async Task StartingASignUp_AsksTheAccountToCreate_AndASignInAsksNothing()
+    {
+        await SignIn().StartSignUpAsync("/portal");
+        var signUp = HttpUtility.ParseQueryString(new Uri(navigation.LastAddress!).Query);
+
+        await SignIn().StartAsync("/portal");
+        var signIn = HttpUtility.ParseQueryString(new Uri(navigation.LastAddress!).Query);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(signUp["prompt"], Is.EqualTo("create"));
+            Assert.That(signUp["code_challenge_method"], Is.EqualTo("S256"));
+            Assert.That(signUp["redirect_uri"], Is.EqualTo($"{FakeNavigation.Base}authentication/login-callback"));
+            Assert.That(signIn["prompt"], Is.Null);
+        }
+    }
+
+    [Test]
     public async Task ConfiguredSettings_AreUsedWithoutAskingTheHost()
     {
         options.Authority = "https://configured.nuvtools.test";

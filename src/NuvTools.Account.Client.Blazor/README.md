@@ -37,6 +37,10 @@ var completed = await AccountSignIn.CompleteAsync(new Uri(Navigation.Uri),
 Navigation.NavigateTo(completed.Succeeded ? completed.Data!.ReturnUrl : "/login?failed=true", replace: true);
 ```
 
+For somebody new, `StartSignUpAsync(returnUrl)` leaves for the Account's sign-up page instead
+(`prompt=create`) and comes back through the same callback. Somebody already signed in at the
+Account is not asked to sign up again.
+
 `CompleteAsync` runs once per page load: opening a session usually rebuilds the callback page, and
 the second instance receives the first one's answer. The state is spent on the way in, so the same
 response cannot be used twice. Return addresses off the app are replaced by `DefaultReturnPath`.

@@ -29,6 +29,9 @@ public interface INuvToolsAccountApi
     /// <summary>Enrols an Account organization, or a person on their own. The acting person must own it; enrolling again answers the existing one.</summary>
     Task<IResult<NuvToolsAccountEnrollment>> EnrollAsync(Guid actingPersonId, Guid? organizationId, Guid? personId, CancellationToken cancellationToken = default);
 
+    /// <summary>Where an enrolment's owner stands: the subscription that pays for the product, its trial, the card behind it and the registration.</summary>
+    Task<IResult<NuvToolsAccountStanding>> GetStandingAsync(Guid enrollmentId, CancellationToken cancellationToken = default);
+
     /// <summary>Suspends or reactivates an enrolment.</summary>
     Task<IResult<NuvToolsAccountEnrollment>> SetEnrollmentStatusAsync(Guid actingPersonId, Guid enrollmentId, NuvToolsAccountEnrollmentStatus status, CancellationToken cancellationToken = default);
 
