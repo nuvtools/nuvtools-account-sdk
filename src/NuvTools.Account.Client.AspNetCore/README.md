@@ -86,6 +86,12 @@ product, and in `Security:Products:AllowedApplicationIds`.
   creates its tenant, ends the enrolment when it goes, publishes the licence types the product sells,
   and gives or takes licences. Writes name the person acting; the product decides from its own roles
   that they may, and the Account records it.
+- `GetOrganizationIdentityAsync(accountOrganizationId)` reads the visual identity the organization keeps
+  in the Account — its brand colors and its `logo`, `logo-dark` and `symbol` images
+  (`NuvToolsAccountOrganizationImageSlots`). Each image carries a public `Url` for a screen or an
+  e-mail, immutable per upload; `GetOrganizationImageAsync` answers the file itself, for a backend that
+  draws it on a document. An organization that set nothing answers an identity with no colors and no
+  images, and the product falls back to its own.
 - `NuvToolsAccountGate.CheckAsync(personId, accountOrganizationId)` answers whether the person may use
   the product now and with which licence — `null` when not. It asks the Account once a minute, keeps
   the last answer up to five minutes while the Account cannot be reached and then refuses, and never

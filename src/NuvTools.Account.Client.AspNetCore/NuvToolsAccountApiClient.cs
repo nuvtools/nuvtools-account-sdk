@@ -15,6 +15,8 @@ public class NuvToolsAccountApiClient(
 
     private const string Base = "api/v1/products/me";
 
+    private const string Organizations = "api/v1/products/organizations";
+
     public Task<IResult<NuvToolsAccountAccess>> GetAccessAsync(Guid personId, Guid? organizationId, CancellationToken cancellationToken = default)
         => SendAsync<NuvToolsAccountAccess>(HttpMethod.Get,
             $"{Base}/access?personId={personId}" + (organizationId is { } organization ? $"&organizationId={organization}" : string.Empty),
@@ -49,6 +51,16 @@ public class NuvToolsAccountApiClient(
         => licenseType is null
             ? SendAsync<NuvToolsAccountEnrollmentPerson>(HttpMethod.Delete, $"{Base}/enrollments/{enrollmentId}/people/{personId}/license", null, actingPersonId, cancellationToken)
             : SendAsync<NuvToolsAccountEnrollmentPerson>(HttpMethod.Put, $"{Base}/enrollments/{enrollmentId}/people/{personId}/license", new { licenseType }, actingPersonId, cancellationToken);
+
+    public Task<IResult<NuvToolsAccountOrganizationIdentity>> GetOrganizationIdentityAsync(Guid organizationId, CancellationToken cancellationToken = default)
+        => SendAsync<NuvToolsAccountOrganizationIdentity>(HttpMethod.Get, $"{Organizations}/{organizationId}/identity", null, null, cancellationToken);
+
+    public Task<IResult<NuvToolsAccountOrganizationImageContent>> GetOrganizationImageAsync(Guid organizationId, string slot, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(slot);
+
+        return _requests.ReadImageAsync($"{Organizations}/{organizationId}/identity/images/{Uri.EscapeDataString(slot)}", cancellationToken);
+    }
 
     private readonly NuvToolsAccountRequests _requests = new(httpClient, options, logger);
 

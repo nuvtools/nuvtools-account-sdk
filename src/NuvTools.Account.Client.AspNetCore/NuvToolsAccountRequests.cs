@@ -49,6 +49,30 @@ internal sealed class NuvToolsAccountRequests(HttpClient httpClient, NuvToolsAcc
         }
     }
 
+    /// <summary>Reads an image the Account answers as a file; a 404 is "not found", anything else unexpected "not available".</summary>
+    public async Task<IResult<NuvToolsAccountOrganizationImageContent>> ReadImageAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!options.IsConfigured) return NotAvailable<NuvToolsAccountOrganizationImageContent>(path, "not configured");
+
+        try
+        {
+            using var response = await httpClient.GetAsync(path, cancellationToken);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return Result<NuvToolsAccountOrganizationImageContent>.FailNotFound(NuvToolsAccountApiMessages.ImageNotFound);
+
+            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentType?.MediaType is not { } contentType)
+                return NotAvailable<NuvToolsAccountOrganizationImageContent>(path, $"{(int)response.StatusCode} {response.ReasonPhrase}");
+
+            return Result<NuvToolsAccountOrganizationImageContent>.Success(
+                new NuvToolsAccountOrganizationImageContent(await response.Content.ReadAsByteArrayAsync(cancellationToken), contentType));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        {
+            return NotAvailable<NuvToolsAccountOrganizationImageContent>(path, exception.Message);
+        }
+    }
+
     private IResult<T> NotAvailable<T>(string path, string reason)
     {
         logger.LogWarning("Nuv Tools Account could not be asked {Path}: {Reason}.", path, reason);

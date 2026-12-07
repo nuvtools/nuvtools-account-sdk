@@ -46,4 +46,17 @@ public interface INuvToolsAccountApi
 
     /// <summary>Gives a person a licence, replacing theirs, or takes it away when <paramref name="licenseType"/> is <see langword="null"/>; billed seats follow.</summary>
     Task<IResult<NuvToolsAccountEnrollmentPerson>> SetLicenseAsync(Guid actingPersonId, Guid enrollmentId, Guid personId, string? licenseType, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The visual identity of an Account organization: its brand colors and the images it uploaded, each
+    /// with an address anybody can show it from. Not found when the organization does not exist; an
+    /// organization that set nothing answers an identity without colors or images.
+    /// </summary>
+    Task<IResult<NuvToolsAccountOrganizationIdentity>> GetOrganizationIdentityAsync(Guid organizationId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The file of one image of an organization's visual identity (<see cref="NuvToolsAccountOrganizationImageSlots"/>),
+    /// for a backend that draws it on a document; not found when the organization uploaded none.
+    /// </summary>
+    Task<IResult<NuvToolsAccountOrganizationImageContent>> GetOrganizationImageAsync(Guid organizationId, string slot, CancellationToken cancellationToken = default);
 }
