@@ -79,6 +79,61 @@ public static class ClaimsPrincipalExtensions
             .FirstOrDefault(plan => string.Equals(plan.ProductCode, productCode, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// Nuv Tools support, when it acts as the token's person; <see langword="null"/> when the person
+    /// acts themselves. A product that gets an actor shows it, allows changes only when
+    /// <see cref="NuvToolsAccountActor.AllowsChanges"/>, and records it next to the author.
+    /// </summary>
+    /// <remarks>
+    /// It fails closed: a token that carries either <see cref="NuvToolsAccountClaims.Actor"/> or
+    /// <see cref="NuvToolsAccountClaims.Impersonation"/> always yields an actor, even one whose details
+    /// cannot be read, and an unknown mode reads as looking only — so nothing malformed ever passes
+    /// for the person acting themselves.
+    /// </remarks>
+    public static NuvToolsAccountActor? GetNuvToolsAccountActor(this ClaimsPrincipal principal)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+
+        var actor = principal.FindFirst(NuvToolsAccountClaims.Actor)?.Value;
+        var impersonation = principal.FindFirst(NuvToolsAccountClaims.Impersonation)?.Value;
+
+        if (actor is null && impersonation is null) return null;
+
+        var (subject, email, name) = ReadActor(actor);
+        var mode = principal.FindFirst(NuvToolsAccountClaims.ImpersonationMode)?.Value == NuvToolsAccountImpersonationModes.Full
+            ? NuvToolsAccountImpersonationModes.Full
+            : NuvToolsAccountImpersonationModes.ReadOnly;
+
+        return new NuvToolsAccountActor(subject, email, name,
+            Guid.TryParse(impersonation, out var impersonationId) ? impersonationId : Guid.Empty, mode);
+    }
+
+    /// <summary>The <c>act</c> claim's <c>sub</c>, <c>email</c> and <c>name</c>; empty where it is absent or not a JSON object.</summary>
+    private static (string Subject, string Email, string? Name) ReadActor(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return (string.Empty, string.Empty, null);
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return (string.Empty, string.Empty, null);
+
+            var name = Text(document.RootElement, NuvToolsAccountClaims.Name);
+
+            return (Text(document.RootElement, NuvToolsAccountClaims.Subject) ?? string.Empty,
+                Text(document.RootElement, NuvToolsAccountClaims.Email) ?? string.Empty,
+                string.IsNullOrWhiteSpace(name) ? null : name);
+        }
+        catch (JsonException)
+        {
+            return (string.Empty, string.Empty, null);
+        }
+
+        static string? Text(JsonElement element, string property)
+            => element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+    }
+
     private static readonly JsonElement EmptyObject = JsonDocument.Parse("{}").RootElement.Clone();
 
     /// <summary>The <c>entitlements</c> claim, by product; nothing when it is absent or not a JSON object.</summary>

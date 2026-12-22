@@ -16,6 +16,9 @@ internal static class TestHost
 {
     public const string SignInPath = "/sign-in";
 
+    /// <summary>Echoes the actor, as a product reads it from a token that went through the scheme.</summary>
+    public const string ActorPath = "/actor";
+
     public static async Task<WebApplication> StartAsync(Action<NuvToolsAccountOptions> configure, bool trustTestKey = true)
     {
         var builder = WebApplication.CreateSlimBuilder();
@@ -54,6 +57,9 @@ internal static class TestHost
         app.MapPost(SignInPath, [Authorize(AuthenticationSchemes = NuvToolsAccountDefaults.AuthenticationScheme)]
             (HttpContext context) => Results.Json(context.User.GetNuvToolsAccountPerson()));
 
+        app.MapPost(ActorPath, [Authorize(AuthenticationSchemes = NuvToolsAccountDefaults.AuthenticationScheme)]
+            (HttpContext context) => Results.Json(context.User.GetNuvToolsAccountActor()));
+
         app.MapNuvToolsAccountSettings();
 
         await app.StartAsync();
@@ -61,9 +67,9 @@ internal static class TestHost
         return app;
     }
 
-    public static Task<HttpResponseMessage> SignInAsync(WebApplication app, string? token)
+    public static Task<HttpResponseMessage> SignInAsync(WebApplication app, string? token, string path = SignInPath)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, SignInPath);
+        using var request = new HttpRequestMessage(HttpMethod.Post, path);
 
         if (token is not null)
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);

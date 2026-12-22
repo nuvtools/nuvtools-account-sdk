@@ -23,9 +23,13 @@ internal static class TestAccount
         string audience = Audience,
         string issuer = Authority,
         SecurityKey? key = null,
-        DateTime? expires = null)
+        DateTime? expires = null,
+        IReadOnlyDictionary<string, object>? extra = null)
     {
         var claims = new Dictionary<string, object> { ["sub"] = subject, ["email"] = email };
+
+        foreach (var (type, value) in extra ?? new Dictionary<string, object>())
+            claims[type] = value;
 
         if (name is not null) claims["name"] = name;
 

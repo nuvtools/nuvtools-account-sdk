@@ -47,4 +47,17 @@ public static class NuvToolsAccountClaims
     /// to them. Absent for everybody else. Read it with <see cref="NuvToolsAccountPerson.IsCompanyUser"/>.
     /// </summary>
     public const string Company = "company";
+
+    /// <summary>
+    /// Who really acts, when Nuv Tools support acts as the person (RFC 8693): a JSON object with the
+    /// support person's <c>sub</c>, <c>email</c> and <c>name</c>. Absent otherwise. Read it with
+    /// <see cref="ClaimsPrincipalExtensions.GetNuvToolsAccountActor"/>.
+    /// </summary>
+    public const string Actor = "act";
+
+    /// <summary>The Account's record of that access, by id; present whenever <see cref="Actor"/> is.</summary>
+    public const string Impersonation = "imp";
+
+    /// <summary>What support may do in the product: a <see cref="NuvToolsAccountImpersonationModes"/> value.</summary>
+    public const string ImpersonationMode = "imp_mode";
 }

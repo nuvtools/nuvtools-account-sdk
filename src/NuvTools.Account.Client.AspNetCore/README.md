@@ -53,6 +53,30 @@ The Account issues tokens only for confirmed addresses and holds each address on
 person seen for the first time to the local user holding the same address is safe. Never re-link an
 address already linked to a different subject.
 
+### Support acting as the person
+
+With the consent of the organization's owners, Nuv Tools support can open a product as one of its
+people, to see what they see. The token is then still the person's — same subject, context and plan —
+and `User.GetNuvToolsAccountActor()` says who really acts; it is `null` when the person acts themselves:
+
+```csharp
+if (User.GetNuvToolsAccountActor() is { } actor)
+{
+    // actor.Subject, actor.Email, actor.Name: the support person.
+    // actor.ImpersonationId: the Account's record of this access, for the product's own audit.
+    // actor.AllowsChanges: false in read-only mode — keep only the permissions that read.
+}
+```
+
+A product carries the actor into its own session, then shows a bar that cannot be closed (*you are
+accessing as …*, with a button that signs out through the Account), keeps only the permissions that
+read unless `AllowsChanges`, records the actor next to the author of anything written, and hides what
+support must never see in it, whatever the mode. The Account caps these tokens at the access's end and
+refuses their renewal once it is ended or the consent withdrawn.
+
+The reading fails closed: a token that carries `act` or `imp` always yields an actor, even one whose
+details cannot be read, and any mode but `full` reads as looking only.
+
 ## Telling the browser client which Account to use
 
 ```csharp
